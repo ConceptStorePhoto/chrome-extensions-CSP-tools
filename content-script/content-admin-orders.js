@@ -244,7 +244,13 @@ if (window.location.pathname.includes("orders") && window.location.pathname.spli
                 const url = new URL("https://intranet2.conceptstorephoto.fr/demande-site");
                 url.searchParams.append("new","");
                 url.searchParams.append("shopName", villeStockage || "");
-                url.searchParams.append("notes", `REF commande ${orderId} ${orderReference}`);
+                // Commande Fnac : la référence Fnac est ajoutée à la note
+                const fnacPanel = document.querySelector('#fnac-info-panel');
+                const fnacLabel = fnacPanel?.querySelector('.fnac-label')?.textContent.trim();
+                const fnacOrderNumber = fnacPanel?.querySelector('.fnac-data')?.textContent.trim();
+                const notes = [`REF commande ${orderId} ${orderReference}`];
+                if (fnacOrderNumber) notes.push(`${fnacLabel || "Commande Fnac"} ${fnacOrderNumber}`);
+                url.searchParams.append("notes", notes.join(" - "));
                 url.searchParams.append("client", customerName);
                 products.forEach((prod, index) => {
                     // url.searchParams.append(`product_${index + 1}`, prod.reference);
